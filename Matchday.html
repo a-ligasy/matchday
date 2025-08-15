@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Legendary Matchday</title>
+
+<style>
+    :root{
+        --bg:#0d0d0d;
+        --panel:#111;
+        --card:#1a1a1a;
+        --muted:#ccc;
+        --border:#333;
+        --accent:#ffcc00;
+        --accent-2:#e6b800;
+        --text:#fff;
+    }
+
+    /* Base */
+    *{box-sizing:border-box}
+    body{
+        margin:0;
+        font-family: Arial, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", sans-serif;
+        background:var(--bg);
+        color:var(--text);
+    }
+
+    /* Header */
+    header{
+        text-align:center;
+        padding:32px 16px;
+        background:linear-gradient(90deg,#1e1e1e,#333);
+        border-bottom:3px solid var(--accent);
+    }
+    header h1{
+        margin:0;
+        font-size:clamp(28px,4vw,48px);
+        color:var(--accent);
+        font-style:italic;
+        font-weight:800;
+        letter-spacing:1px;
+    }
+    header p{
+        margin:8px 0 0;
+        color:var(--muted);
+        font-size:1.1rem;
+    }
+
+    /* Swipeable Nav */
+    nav{
+        display:flex;
+        gap:6px;
+        padding:0 8px;
+        overflow-x:auto;
+        background:#1a1a1a;
+        border-bottom:2px solid var(--accent);
+        -webkit-overflow-scrolling:touch;
+        scroll-snap-type:x mandatory;
+    }
+    nav::-webkit-scrollbar{display:none}
+    nav button{
+        scroll-snap-align:start;
+        flex:0 0 auto;
+        background:transparent;
+        border:none;
+        color:var(--text);
+        padding:14px 18px;
+        font-size:0.95rem;
+        cursor:pointer;
+        border-bottom:3px solid transparent;
+        transition:.2s ease;
+        border-radius:10px 10px 0 0;
+    }
+    nav button:hover,
+    nav button.active{
+        color:var(--accent);
+        background:#262626;
+        border-bottom-color:var(--accent);
+    }
+
+    /* Panels */
+    .panel{
+        display:none;
+        padding:20px;
+        max-width:1100px;
+        margin:0 auto;
+        animation:fade .2s ease;
+    }
+    .panel.active{display:block;}
+    @keyframes fade{from{opacity:.6}to{opacity:1}}
+
+    h2{
+        color:var(--accent);
+        border-bottom:2px solid var(--accent);
+        padding-bottom:6px;
+        margin-top:6px;
+    }
+
+    /* Tables */
+    table{
+        width:100%;
+        border-collapse:collapse;
+        margin-top:12px;
+        background:var(--card);
+        border:1px solid var(--border);
+        border-radius:10px;
+        overflow:hidden;
+    }
+    th,td{
+        padding:10px;
+        text-align:center;
+        border-bottom:1px solid #2a2a2a;
+    }
+    th{background:#222;}
+    tr:last-child td{border-bottom:none;}
+
+    /* Awards & Records (cards) */
+    .awards-container{
+        display:grid;
+        grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+        gap:18px;
+        margin-top:18px;
+    }
+    .award-card{
+        background:var(--card);
+        border:1px solid var(--border);
+        border-radius:12px;
+        padding:16px;
+        text-align:center;
+        box-shadow:0 6px 16px rgba(0,0,0,.35);
+        transition:transform .15s ease, box-shadow .15s ease;
+    }
+    .award-card:hover{
+        transform:translateY(-2px);
+        box-shadow:0 10px 22px rgba(0,0,0,.45);
+    }
+    .award-icon{font-size:58px}
+    .award-name{
+        font-size:1.1rem;
+        margin-top:8px;
+        font-weight:700;
+        color:#fff;
+    }
+    .award-winners{
+        display:none;
+        text-align:left;
+        margin-top:10px;
+        font-size:.98rem;
+        color:var(--muted);
+    }
+
+    .view-btn{
+        background:var(--accent);
+        color:#000;
+        border:none;
+        padding:8px 14px;
+        margin-top:10px;
+        font-weight:800;
+        cursor:pointer;
+        border-radius:8px;
+        transition:.15s ease;
+    }
+    .view-btn:hover{background:var(--accent-2);}
+        
+    .matches-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 18px;
+    margin-top: 18px;
+}
+
+.match-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    box-shadow: 0 6px 16px rgba(0,0,0,.35);
+    transition: transform .15s ease, box-shadow .15s ease;
+}
+.match-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 22px rgba(0,0,0,.45);
+}
+.match-date {
+    color: var(--accent);
+    font-weight: bold;
+    font-size: 14px;
+    margin-bottom: 8px;
+}
+.match-teams {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 18px;
+    font-weight: bold;
+}
+.match-score {
+    font-size: 32px;
+    color: white;
+}
+.motm {
+    margin-top: 10px;
+    color: white;
+}
+    
+    /* Teams selector */
+    .season-select{
+        display:inline-flex;
+        gap:10px;
+        align-items:center;
+        background:#1a1a1a;border:1px solid var(--border);
+        padding:10px 12px;border-radius:10px;
+    }
+    select{
+        background:#202020;color:#fff;border:1px solid #2a2a2a;border-radius:8px;
+        padding:8px 10px; outline:none;
+    }
+  
+    /* Small helper */
+    .muted{color:var(--muted)}
+</style>
+</head>
+<body>
+<header>
+    <h1>#MATCHDAY</h1>
+    <p>legacy • records • moments</p>
+</header>
+
+<!-- Swipeable nav -->
+<nav id="topnav">
+    <button class="active" data-target="scorers">Topscorers list</button>
+    <button data-target="teams">Teams of the Season</button>
+    <button data-target="awards">Award Winners</button>
+    <button data-target="records">Records</button>
+    <button data-target="matches">Archive</button>
+</nav>
+
+<!-- PANELS -->
+<section id="scorers" class="panel active">
+
+    <!-- Selector -->
+    <div class="season-select">
+        <label for="scorerSelect" class="muted">Category:</label>
+        <select id="scorerSelect">
+            <option value="all-time" selected>all-time</option>
+            <option value="league">autumn 2023</option>
+            <option value="cup">spring 2024</option>
+            <option value="au2024">autumn 2024</option>
+          <option value="spring2025">spring 2025</option>
+          
+        </select>
+    </div>
+
+    <!-- Tables -->
+    <div id="all-time" class="scorer-table" style="margin-top:12px;">
+        <table>
+            <tr><th>Player</th><th>Goals</th></tr>
+            <tr><td>Shoumar</td><td>37</td></tr>
+            <tr><td>Ibrohim</td><td>35</td></tr>
+            <tr><td>Abdurashid</td><td>25</td></tr>
+            <tr><td>Abduqodir</td><td>19</td></tr>
+            <tr><td>Sardor</td><td>17</td></tr>
+            <tr><td>Temur</td><td>16</td></tr>
+          <tr><td>Asad</td><td>11</td></tr>
+          <tr><td>Umid</td><td>7</td></tr>
+          <tr><td>Aslbek</td><td>4</td></tr>
+          <tr><td>Javohir</td><td>3</td></tr>
+          <tr><td>Abdulaziz</td><td>2</td></tr>
+          <tr><td>X. Sardor</td><td>2</td></tr>
+          <tr><td>Adiz</td><td>1</td></tr>          
+          
+        </table>
+    </div>
+
+    <div id="league" class="scorer-table" style="display:none; margin-top:12px;">
+        <table>
+            <tr><th>Player</th><th>Goals</th></tr>
+            <tr><td>Abdurashid</td><td>7</td></tr>
+            <tr><td>Shoumar</td><td>7</td></tr>
+          <tr><td>Ibrohim</td><td>6</td></tr>
+          <tr><td>Asad</td><td>2</td></tr>
+          <tr><td>Abduqodir</td><td>2</td></tr>
+          <tr><td>Sardor</td><td>2</td></tr>
+          <tr><td>Abdulaziz</td><td>1</td></tr>
+          <tr><td>Asilbek</td><td>1</td></tr>
+        </table>
+    </div>
+
+    <div id="cup" class="scorer-table" style="display:none; margin-top:12px;">
+        <table>
+            <tr><th>Player</th><th>Goals</th></tr>
+            <tr><td>Ibrohim</td><td>12</td></tr>
+            <tr><td>Shoumar</td><td>10</td></tr>
+          <tr><td>Abduqodir</td><td>6</td></tr>
+          <tr><td>Abdurashid</td><td>5</td></tr>
+          <tr><td>Avtogol</td><td>3</td></tr>
+          <tr><td>Asad</td><td>3</td></tr>
+          <tr><td>Sardor</td><td>3</td></tr>
+          <tr><td>Asilbek</td><td>3</td></tr>
+          <tr><td>Umid</td><td>1</td></tr>
+        </table>
+    </div>
+  
+  <div id="au2024" class="scorer-table" style="display:none; margin-top:12px;">
+        <table>
+          <tr><th>Player</th><th>Goals</th></tr>
+          <tr><td>Abdurashid</td><td>10</td></tr>
+          <tr><td>Shoumar</td><td>10</td></tr>
+          <tr><td>Temur</td><td>9</td></tr>
+          <tr><td>Sardor</td><td>8</td></tr>
+          <tr><td>Asad</td><td>5</td></tr>
+          <tr><td>Ibrohim</td><td>5</td></tr>
+          <tr><td>Abduqodir</td><td>3</td></tr>
+          <tr><td>Javohir</td><td>2</td></tr>
+          <tr><td>X. Sardor</td><td>1</td></tr>
+          <tr><td>Abdulaziz</td><td>1</td></tr>
+        </table>
+  </div>
+  
+  <div id="spring2025" class="scorer-table" style="display:none; margin-top:12px;">
+        <table>
+          <tr><th>Player</th><th>Goal</th></tr>
+          <tr><td>Ibrohim</td><td>12</td></tr>
+          <tr><td>Shoumar</td><td>10</td></tr>
+          <tr><td>Abduqodir</td><td>8</td></tr>
+          <tr><td>Temur</td><td>7</td></tr>
+          <tr><td>Umid</td><td>6</td></tr>
+          <tr><td>Sardor</td><td>4</td></tr>
+          <tr><td>Abdurashid</td><td>3</td></tr>
+          <tr><td>X. Sardor</td><td>2</td></tr>
+          <tr><td>Javohir</td><td>1</td></tr>
+          <tr><td>Adiz</td><td>1</td></tr>
+        </table>
+  </div>
+</section>
+
+  <section id="teams" class="panel">
+    <h2>Teams of the Season</h2>
+    <div class="season-select">
+        <label for="seasonSelect" class="muted">Season:</label>
+        <select id="seasonSelect">
+            <option value="a2023">Autumn 2023</option>
+            <option value="s2024">Spring 2024</option>
+            <option value="a2024">Autumn 2024</option>
+            <option value="s2025">Spring 2025</option>
+        </select>
+    </div>
+    
+    <div id="a2023" class="season-team" style="display:none; margin-top:12px;">
+        <p><strong>Autumn 2023:</strong></p>
+        <p>GK - Umid</p>
+        <p>CB - Shahzod</p> 
+        <p>MDF - Ibrohim</p> 
+        <p>MDF - Shoumar</p>
+        <p>FWD - Abdurashid</p>
+    </div>
+    <div id="s2024" class="season-team" style="display:none; margin-top:12px;">
+        <p><strong>Spring 2024:</strong></p> 
+<p>GK - Abdulaziz</p>
+<p>CB - Umid</p>
+<p>CB - Shahzod</p>
+<p>MDF - Shoumar</p> 
+<p>FWD - Ibrohim</p>
+<p>FWD - Abduqodir</p>
+    </div>
+    <div id="a2024" class="season-team" style="display:none; margin-top:12px;">
+        <p><strong>Autumn 2024:</strong></p>
+<p>GK - Sarvar</p>
+<p>CB - Shahzod</p> 
+<p>CB - Umid</p> 
+<p>MDF - Shoumar</p> 
+<p>FWD - Sardor</p> 
+<p>FWD - Temur</p>
+    </div>
+    <div id="s2025" class="season-team" style="display:none; margin-top:12px;">
+        <p><strong>Spring 2025:</strong></p> 
+<p>GK - Hamid</p> 
+<p>CB - Sarvar</p>
+<p>CB - Umid</p>
+<p>MDF - Abduqodir</p> 
+<p>FWD - Ibrohim</p>
+<p>FWD - Shoumar</p>
+    </div>
+</section>
+
+<section id="awards" class="panel">
+    <h2>Award Winners</h2>
+    <div class="awards-container">
+        <div class="award-card">
+            <div class="award-icon">🌕</div>
+            <div class="award-name">Ballon D'or</div>
+            <button class="view-btn" onclick="toggleWinners(this)">VIEW</button>
+            <div class="award-winners">
+                <p>2023: Shoumar</p>
+                <p>2024: Umid</p>
+            </div>
+        </div>
+        <div class="award-card">
+            <div class="award-icon">🏆</div>
+            <div class="award-name">Player of the Season</div>
+            <button class="view-btn" onclick="toggleWinners(this)">VIEW</button>
+            <div class="award-winners">
+                <p>Autumn 2023: Shoumar</p>
+                <p>Spring 2024: Shoumar</p>
+                <p>Autumn 2024: Umid</p>
+                <p>Spring 2025: Shoumar</p>
+            </div>
+        </div>
+        <div class="award-card">
+            <div class="award-icon">🥇</div>
+            <div class="award-name">Player of the Month</div>
+            <button class="view-btn" onclick="toggleWinners(this)">VIEW</button>
+            <div class="award-winners">
+                <p>Mar 2024: Abduqodir</p>
+                <p>Apr 2024: Ibrohim</p>
+                <p>May 2024: Abdurashid</p>
+                <p>Sep 2024: Shoumar</p>
+                <p>Oct 2024: Shoumar</p>
+                <p>Nov 2024: Abdurashid</p>
+                <p>Mar 2025: Umid</p>
+                <p>Apr 2025: Ibrohim</p>
+                <p>May 2025: Ibrohim</p>
+            </div>
+        </div>
+        <div class="award-card">
+            <div class="award-icon">⚽</div>
+            <div class="award-name">Golden boot</div>
+            <button class="view-btn" onclick="toggleWinners(this)">VIEW</button>
+            <div class="award-winners">
+                <p>Autumn 2023: Shoumar & Abdurashid</p>
+                <p>Spring 2024: Ibrohim</p>
+                <p>Autumn 2024: Shoumar & Abdurashid</p>
+                <p>Spring 2025: Ibrohim</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="records" class="panel">
+    <h2>Records</h2>
+        <div class="award-card">
+            <div class="award-icon">🧤</div>
+            <div class="award-name">Most Clean Sheets</div>
+            <p class="muted">4 — Hamid (21/05/25)</p>
+        </div>
+        <div class="award-card">
+            <div class="award-icon">🏆</div>
+            <div class="award-name">Most Wins</div>
+            <p class="muted">14 — Sarvar (14/05/25)</p>
+        </div>
+        <div class="award-card">
+            <div class="award-icon">🏆</div>
+            <div class="award-name">Most MOTMs in a Row</div>
+            <p class="muted">3 — Ibrohim (16/04/25)</p>
+        </div>
+        <div class="award-card">
+            <div class="award-icon">⚽</div>
+            <div class="award-name">Most Goals in a Row</div>
+            <p class="muted">8 — Abduqodir (23/09/24)</p>
+        </div>
+        <div class="award-card">
+            <div class="award-icon">⚽</div>
+            <div class="award-name">Most Goals in one Season</div>
+            <p class="muted">12 — Ibrohim (22/05/24)</p>
+        </div>
+        <div class="award-card">
+            <div class="award-icon">⚽</div>
+            <div class="award-name">Most Goals in a Match</div>
+            <p class="muted">5 — Shoumar (24/04/24)</p>
+        </div>
+    </div>
+</section>
+
+ <section id="matches" class="panel">
+  <h2>Matches list</h2>
+
+  <div class="matches-container">
+
+    <div class="match-card">
+      <div class="match-date">21/05/2025</div>
+      <div class="match-teams">
+        <span class="team-name">Ibrohim 4x<br>Shoumar<br>X. Sardor</span>
+        <span class="match-score">6:4</span>
+        <span class="team-name">Abduqodir 3x<br>Asad</span>
+      </div>
+      <div class="motm">🏆 Ibrohim</div>
+    </div>
+
+    <div class="match-card">
+      <div class="match-date">14/05/2025</div>
+      <div class="match-teams">
+        <span class="team-name">Ibrohim</span>
+        <span class="match-score">1:2</span>
+        <span class="team-name">Shoumar<br>Abduqodir</span>
+      </div>
+      <div class="motm">🏆 Abduqodir</div>
+    </div>
+
+    <div class="match-card">
+      <div class="match-date">07/05/2025</div>
+      <div class="match-teams">
+        <span class="team-name">Shoumar 2x<br>Temur</span>
+        <span class="match-score">3:1</span>
+        <span class="team-name">Sardor</span>
+      </div>
+      <div class="motm">🏆 Shoumar</div>
+    </div>
+
+    <div class="match-card">
+      <div class="match-date">30/04/2025</div>
+      <div class="match-teams">
+        <span class="team-name">Umid 2x<br>Ibrohim<br>Temur</span>
+        <span class="match-score">4:0</span>
+        <span class="team-name"></span>
+      </div>
+      <div class="motm">🏆 Umid</div>
+    </div>
+
+    <div class="match-card">
+      <div class="match-date">23/04/2025</div>
+      <div class="match-teams">
+        <span class="team-name">Temur<br>Ibrohim<br>X. Sardor<br>Abduqodir</span>
+        <span class="match-score">4:1</span>
+        <span class="team-name">Umid</span>
+      </div>
+      <div class="motm">🏆 X. Sardor</div>
+    </div>
+
+    <div class="match-card">
+      <div class="match-date">16/04/2025</div>
+      <div class="match-teams">
+        <span class="team-name">Ibrohim 2x<br>Temur<br>Adiz</span>
+        <span class="match-score">4:2</span>
+        <span class="team-name">Shoumar<br>Abdurashid</span>
+      </div>
+      <div class="motm">🏆 Ibrohim</div>
+    </div>
+
+    <div class="match-card">
+      <div class="match-date">14/04/2025</div>
+      <div class="match-teams">
+        <span class="team-name">—</span>
+        <span class="match-score">0:0</span>
+        <span class="team-name">—</span>
+      </div>
+      <div class="motm">🏆 Ibrohim</div>
+    </div>
+
+    <div class="match-card">
+      <div class="match-date">09/04/2025</div>
+      <div class="match-teams">
+        <span class="team-name">Ibrohim<br>Asilbek (AG)</span>
+        <span class="match-score">2:2</span>
+        <span class="team-name">Adiz (AG)<br>Sardor</span>
+      </div>
+      <div class="motm">🏆 Ibrohim</div>
+    </div>
+
+    <div class="match-card">
+      <div class="match-date">02/04/2025</div>
+      <div class="match-teams">
+        <span class="team-name">Shoumar</span>
+        <span class="match-score">1:1</span>
+        <span class="team-name">Temur</span>
+      </div>
+      <div class="motm">🏆 Hamid</div>
+    </div>
+
+    <div class="match-card">
+      <div class="match-date">10/03/2025</div>
+      <div class="match-teams">
+        <span class="team-name">Abdurashid</span>
+        <span class="match-score">1:3</span>
+        <span class="team-name">Umid (AG)<br>Shahzod (AG)<br>Hamid (AG)</span>
+      </div>
+      <div class="motm">🏆 Abduqodir</div>
+    </div>
+
+    <div class="match-card">
+      <div class="match-date">24/02/2025</div>
+      <div class="match-teams">
+        <span class="team-name">Temur<br>Ustoz</span>
+        <span class="match-score">2:1</span>
+        <span class="team-name">Sardor</span>
+      </div>
+      <div class="motm">🏆 Umid</div>
+    </div>
+
+    <div class="match-card">
+      <div class="match-date">19/02/2025</div>
+      <div class="match-teams">
+        <span class="team-name">—</span>
+        <span class="match-score">0:0</span>
+        <span class="team-name">—</span>
+      </div>
+      <div class="motm">🏆 Hamid</div>
+    </div>
+
+    <div class="match-card">
+      <div class="match-date">05/02/2025</div>
+      <div class="match-teams">
+        <span class="team-name">Abduqodir 3x<br>Ibrohim 2x<br>Javohir<br>Abdurashid</span>
+        <span class="match-score">7:5</span>
+        <span class="team-name">Shoumar 3x<br>Umid 2x</span>
+      </div>
+      <div class="motm">🏆 Abduqodir</div>
+    </div>
+
+    <div class="match-card">
+      <div class="match-date">27/01/2025</div>
+      <div class="match-teams">
+        <span class="team-name">Shoumar<br>Temur</span>
+        <span class="match-score">2:2</span>
+        <span class="team-name">Sardor<br>Umid</span>
+      </div>
+      <div class="motm">🏆 Umid</div>
+    </div>
+
+    <div class="match-card">
+      <div class="match-date">27/11/2024</div>
+      <div class="match-teams">
+        <span class="team-name">Shoumar</span>
+        <span class="match-score">1:1</span>
+        <span class="team-name">Temur</span>
+      </div>
+      <div class="motm">🏆 Hamid</div>
+    </div>
+
+    <div class="match-card">
+      <div class="match-date">25/11/2024</div>
+      <div class="match-teams">
+        <span class="team-name">Temur<br>Shoumar</span>
+        <span class="match-score">2:3</span>
+        <span class="team-name">Abdurashid 2x<br>Ibrohim</span>
+      </div>
+      <div class="motm">🏆 Abdurashid</div>
+    </div>
+
+    <div class="match-card">
+      <div class="match-date">20/11/2024</div>
+      <div class="match-teams">
+        <span class="team-name">Ibrohim 2x<br>Sardor</span>
+        <span class="match-score">3:0</span>
+        <span class="team-name"></span>
+      </div>
+      <div class="motm">🏆 Javohir</div>
+    </div>
+
+    <div class="match-card">
+      <div class="match-date">30/10/2024</div>
+      <div class="match-teams">
+        <span class="team-name">Temur 3x<br>Javohir</span>
+        <span class="match-score">4:4</span>
+        <span class="team-name">Sardor 2x<br>Asad<br>Abdurashid</span>
+      </div>
+      <div class="motm">🏆 Temur</div>
+    </div>
+
+    <div class="match-card">
+      <div class="match-date">23/10/2024</div>
+      <div class="match-teams">
+        <span class="team-name">Sardor</span>
+        <span class="match-score">1:2</span>
+        <span class="team-name">Shoumar<br>Javohir</span>
+      </div>
+      <div class="motm">🏆 Shoumar</div>
+    </div>
+
+    <div class="match-card">
+      <div class="match-date">21/10/2024</div>
+      <div class="match-teams">
+        <span class="team-name">Shoumar<br>Temur</span>
+        <span class="match-score">2:1</span>
+        <span class="team-name">Asad</span>
+      </div>
+      <div class="motm">🏆 Shoumar</div>
+    </div>
+
+    <div class="match-card">
+      <div class="match-date">16/10/2024</div>
+      <div class="match-teams">
+        <span class="team-name">Temur 3x</span>
+        <span class="match-score">3:1</span>
+        <span class="team-name">Abdurashid</span>
+      </div>
+      <div class="motm">🏆 Temur</div>
+    </div>
+
+    <div class="match-card">
+      <div class="match-date">09/10/2024</div>
+      <div class="match-teams">
+        <span class="team-name">Shoumar<br>Asad</span>
+        <span class="match-score">2:1</span>
+        <span class="team-name">Sardor</span>
+      </div>
+      <div class="motm">🏆 Sarvar</div>
+    </div>
+
+    <div class="match-card">
+      <div class="match-date">07/10/2024</div>
+      <div class="match-teams">
+        <span class="team-name">Sardor<br>Shoumar (AG)</span>
+        <span class="match-score">2:2</span>
+        <span class="team-name">Shoumar<br>Abdulaziz</span>
+      </div>
+      <div class="motm">🏆 Sardor</div>
+    </div>
+
+    <div class="match-card">
+      <div class="match-date">02/10/2024</div>
+      <div class="match-teams">
+        <span class="team-name">Abdurashid</span>
+        <span class="match-score">1:0</span>
+        <span class="team-name"></span>
+      </div>
+      <div class="motm">🏆 Sarvar</div>
+    </div>
+
+    <div class="match-card">
+      <div class="match-date">25/09/2024</div>
+      <div class="match-teams">
+        <span class="team-name">Sardor<br>Asad</span>
+        <span class="match-score">2:1</span>
+        <span class="team-name">Abdurashid</span>
+      </div>
+      <div class="motm">🏆 Sardor</div>
+    </div>
+
+    <div class="match-card">
+      <div class="match-date">23/09/2024</div>
+      <div class="match-teams">
+        <span class="team-name">Abdurashid 3x<br>Shoumar<br>Sardor</span>
+        <span class="match-score">5:1</span>
+        <span class="team-name">Abduqodir</span>
+      </div>
+      <div class="motm">🏆 Abdurashid</div>
+    </div>
+
+    <div class="match-card">
+      <div class="match-date">18/09/2024</div>
+      <div class="match-teams">
+        <span class="team-name">Ibrohim 2x<br>Abduqodir 3</span>
+        <span class="match-score">4:3</span>
+        <span class="team-name">Shoumar 2x<br>Asad<br>Abdurashid</span>
+      </div>
+      <div class="motm">🏆 Shoumar</div>
+    </div>
+
+    <div class="match-card">
+      <div class="match-date">09/09/2024</div>
+      <div class="match-teams">
+        <span class="team-name">Abduqodir</span>
+        <span class="match-score">1:1</span>
+        <span class="team-name">Shoumar</span>
+      </div>
+      <div class="motm">🏆 Umid</div>
+    </div>
+
+    <div class="match-card">
+      <div class="match-date">22/05/2024</div>
+      <div class="match-teams">
+        <span class="team-name">Shoumar<br>Ibrohim</span>
+        <span class="match-score">2:2</span>
+        <span class="team-name">Asad<br>No data</span>
+      </div>
+      <div class="motm">🏆 No data</div>
+    </div>
+
+    <div class="match-card">
+      <div class="match-date">11/05/2024</div>
+      <div class="match-teams">
+        <span class="team-name">Abdurashid<br>Asilbek</span>
+        <span class="match-score">2:0</span>
+        <span class="team-name"></span>
+      </div>
+      <div class="motm">🏆 No data</div>
+    </div>
+
+    <div class="match-card">
+      <div class="match-date">08/05/2024</div>
+      <div class="match-teams">
+        <span class="team-name">Abdurashid 2x<br>Ibrohim</span>
+        <span class="match-score">3:3</span>
+        <span class="team-name">Umid<br>Sardor (AG)<br>Shahzod (AG)</span>
+      </div>
+      <div class="motm">🏆 Abdurashid</div>
+    </div>
+
+    <div class="match-card">
+      <div class="match-date">24/04/2024</div>
+      <div class="match-teams">
+        <span class="team-name">Ibrohim 3x</span>
+        <span class="match-score">3:8</span>
+        <span class="team-name">Shoumar 5x<br>Asad 2x<br>Asilbek</span>
+      </div>
+      <div class="motm">🏆 Shoumar</div>
+    </div>
+
+    <div class="match-card">
+      <div class="match-date">20/04/2024</div>
+      <div class="match-teams">
+        <span class="team-name">Ibrohim 2x</span>
+        <span class="match-score">2:2</span>
+        <span class="team-name">Sardor<br>Shoumar</span>
+      </div>
+      <div class="motm">🏆 Ibrohim</div>
+    </div>
+
+    <div class="match-card">
+      <div class="match-date">17/04/2024</div>
+      <div class="match-teams">
+        <span class="team-name">Ibrohim 2x<br>Sardor</span>
+        <span class="match-score">3:2</span>
+        <span class="team-name">Shoumar<br>Abduqodir</span>
+      </div>
+      <div class="motm">🏆 Ibrohim</div>
+    </div>
+
+    <div class="match-card">
+      <div class="match-date">13/04/2024</div>
+      <div class="match-teams">
+        <span class="team-name">Ibrohim 3x<br>Abduqodir 2x</span>
+        <span class="match-score">5:0</span>
+        <span class="team-name"></span>
+      </div>
+      <div class="motm">🏆 Ibrohim</div>
+    </div>
+
+    <div class="match-card">
+      <div class="match-date">30/03/2024</div>
+      <div class="match-teams">
+        <span class="team-name">Abduqodir</span>
+        <span class="match-score">1:1</span>
+        <span class="team-name">Shoumar</span>
+      </div>
+      <div class="motm">🏆 Shoumar</div>
+    </div>
+
+    <div class="match-card">
+      <div class="match-date">20/03/2024</div>
+      <div class="match-teams">
+        <span class="team-name">Abduqodir</span>
+        <span class="match-score">1:0</span>
+        <span class="team-name"></span>
+      </div>
+      <div class="motm">🏆 Abduqodir</div>
+    </div>
+
+    <div class="match-card">
+      <div class="match-date">16/03/2024</div>
+      <div class="match-teams">
+        <span class="team-name">Asilbek<br>Sardor</span>
+        <span class="match-score">2:1</span>
+        <span class="team-name">Abduqodir</span>
+      </div>
+      <div class="motm">🏆 No data</div>
+    </div>
+
+  </div>
+</section>
+    
+                <!-- Filled by JS -->
+        </div>
+    </div>
+</div>
+
+<script>
+
+/* ===== Navigation handling ===== */
+const nav = document.getElementById('topnav');
+nav.addEventListener('click', (e)=>{
+    const btn = e.target.closest('button[data-target]');
+    if(!btn) return;
+    const id = btn.dataset.target;
+    document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    showPanel(id);
+});
+
+function showPanel(id){
+    document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+    const el = document.getElementById(id);
+    if(el) el.classList.add('active');
+}
+
+/* ===== Teams selector ===== */
+document.getElementById('seasonSelect').addEventListener('change', e=>{
+    document.querySelectorAll('.season-team').forEach(s=>s.style.display='none');
+    const chosen = e.target.value;
+    if(chosen){
+        const block = document.getElementById(chosen);
+        if(block) block.style.display='block';
+    }
+});
+
+/* Show "Overall" by default */
+window.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('.season-team').forEach(s=>s.style.display='none');
+    const defaultBlock = document.getElementById('a2023');
+    if(defaultBlock) defaultBlock.style.display = 'block';
+});
+
+  /* ===== Scorers selector ===== */
+document.getElementById('scorerSelect').addEventListener('change', e=>{
+    document.querySelectorAll('.scorer-table').forEach(s=>s.style.display='none');
+    const chosen = e.target.value;
+    if(chosen){
+        const block = document.getElementById(chosen);
+        if(block) block.style.display='block';
+    }
+});
+
+/* Show "Overall" by default */
+window.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('.scorer-table').forEach(s=>s.style.display='none');
+    const defaultBlock = document.getElementById('all-time');
+    if(defaultBlock) defaultBlock.style.display = 'block';
+});
+
+/* ===== Awards toggle ===== */
+function toggleWinners(btn){
+    const winners = btn.nextElementSibling;
+    if(!winners) return;
+    winners.style.display = winners.style.display === 'block' ? 'none' : 'block';
+}
+
+</script>
+</body>
+</html>
