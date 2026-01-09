@@ -248,6 +248,7 @@
             <option value="cup">spring 2024</option>
             <option value="au2024">autumn 2024</option>
           <option value="spring2025">spring 2025</option>
+           <option value="au2025">autumn 2025</option>
           
         </select>
     </div>
@@ -256,18 +257,19 @@
     <div id="all-time" class="scorer-table" style="margin-top:12px;">
         <table>
             <tr><th>Player</th><th>Goals</th></tr>
-            <tr><td>Shoumar</td><td>37</td></tr>
-            <tr><td>Ibrohim</td><td>35</td></tr>
-            <tr><td>Abdurashid</td><td>25</td></tr>
-            <tr><td>Abduqodir</td><td>19</td></tr>
-            <tr><td>Sardor</td><td>17</td></tr>
-            <tr><td>Temur</td><td>16</td></tr>
-          <tr><td>Asad</td><td>11</td></tr>
-          <tr><td>Umid</td><td>7</td></tr>
+            <tr><td>Shoumar</td><td>48</td></tr>
+            <tr><td>Ibrohim</td><td>47</td></tr>
+            <tr><td>Sardor</td><td>33</td></tr>
+            <tr><td>Abdurashid</td><td>28</td></tr>
+            <tr><td>Abduqodir</td><td>22</td></tr>
+            <tr><td>Temur</td><td>20</td></tr>
+          <tr><td>Asad</td><td>13</td></tr>
+          <tr><td>Umid</td><td>12</td></tr>
+            <tr><td>X Sardor</td><td>8</td></tr>
           <tr><td>Aslbek</td><td>4</td></tr>
           <tr><td>Javohir</td><td>3</td></tr>
+            <tr><td>Sarvar</td><td>2</td></tr>
           <tr><td>Abdulaziz</td><td>2</td></tr>
-          <tr><td>X. Sardor</td><td>2</td></tr>
           <tr><td>Adiz</td><td>1</td></tr>          
           
         </table>
@@ -333,6 +335,22 @@
           <tr><td>Adiz</td><td>1</td></tr>
         </table>
   </div>
+
+    <div id="au2025" class="scorer-table" style="display:none; margin-top:12px;">
+        <table>
+          <tr><th>Player</th><th>Goal</th></tr>
+          <tr><td>Sardor</td><td>16</td></tr>
+          <tr><td>Ibrohim</td><td>12</td></tr>
+          <tr><td>Shoumar</td><td>11</td></tr>
+          <tr><td>X Sardor</td><td>6</td></tr>
+          <tr><td>Umid</td><td>5</td></tr>
+          <tr><td>Temur</td><td>4</td></tr>
+          <tr><td>Abdurashid</td><td>3</td></tr>
+          <tr><td>Abduqodir</td><td>3</td></tr>
+          <tr><td>Asad</td><td>3</td></tr>
+          <tr><td>Sarvar</td><td>2</td></tr>
+        </table>
+    </div>
 </section>
 
   <section id="teams" class="panel">
@@ -344,6 +362,7 @@
             <option value="s2024">Spring 2024</option>
             <option value="a2024">Autumn 2024</option>
             <option value="s2025">Spring 2025</option>
+            <option value="a2025">Autumn 2025</option>
         </select>
     </div>
     
@@ -382,6 +401,15 @@
 <p>FWD - Ibrohim</p>
 <p>FWD - Shoumar</p>
     </div>
+      <div id="a2025" class="season-team" style="display:none; margin-top:12px;">
+        <p><strong>Spring 2025:</strong></p> 
+<p>GK - Hamid</p> 
+<p>CB - Sarvar</p>
+<p>CB - Umid</p>
+<p>MDF - Shoumar</p> 
+<p>FWD - Ibrohim</p>
+<p>FWD - Sardor</p>
+      </div>
 </section>
 
 <section id="awards" class="panel">
@@ -394,6 +422,7 @@
             <div class="award-winners">
                 <p>2023: Shoumar</p>
                 <p>2024: Umid</p>
+                <p>2025: Ibrohim</p>
             </div>
         </div>
         <div class="award-card">
@@ -405,6 +434,7 @@
                 <p>Spring 2024: Shoumar</p>
                 <p>Autumn 2024: Umid</p>
                 <p>Spring 2025: Shoumar</p>
+                <p>Autumn 2025: Ibrohim </p>
             </div>
         </div>
         <div class="award-card">
@@ -421,6 +451,9 @@
                 <p>Mar 2025: Umid</p>
                 <p>Apr 2025: Ibrohim</p>
                 <p>May 2025: Ibrohim</p>
+                <p>Sep 2025: Shoumar</p>
+                <p>Oct 2025: Ibrohim</p>
+                <p>Nov 2025: Ibrohim</p>
             </div>
         </div>
         <div class="award-card">
@@ -432,6 +465,7 @@
                 <p>Spring 2024: Ibrohim</p>
                 <p>Autumn 2024: Shoumar & Abdurashid</p>
                 <p>Spring 2025: Ibrohim</p>
+                <p>Autumn 2025: Sardor</p>
             </div>
         </div>
     </div>
@@ -897,7 +931,7 @@ document.getElementById('seasonSelect').addEventListener('change', e=>{
 /* Show "Overall" by default */
 window.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('.season-team').forEach(s=>s.style.display='none');
-    const defaultBlock = document.getElementById('a2023');
+    const defaultBlock = document.getElementById('a2025');
     if(defaultBlock) defaultBlock.style.display = 'block';
 });
 
